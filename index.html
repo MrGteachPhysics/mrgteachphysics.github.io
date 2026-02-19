@@ -1,0 +1,1400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mr G's Physics Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+/* =====================================================
+   TOKENS & RESET
+===================================================== */
+:root {
+  --bg:         #050d1f;
+  --bg2:        #081429;
+  --surface:    #0c1c3a;
+  --surface2:   #112244;
+  --border:     rgba(41,202,200,0.14);
+  --border2:    rgba(255,255,255,0.06);
+  --accent:     #29cac8;
+  --accent2:    #1ba8a6;
+  --accent-dim: rgba(41,202,200,0.10);
+  --purple:     #6c63ff;
+  --amber:      #f59e0b;
+  --text:       #ddeeff;
+  --text-muted: #6e8aac;
+  --text-dim:   #3a5478;
+  --font-head:  'Syne', sans-serif;
+  --font-body:  'DM Sans', sans-serif;
+  --font-mono:  'DM Mono', monospace;
+  --radius-sm:  6px;
+  --radius:     12px;
+  --radius-lg:  20px;
+  --ease:       cubic-bezier(0.4,0,0.2,1);
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.65;
+  overflow-x: hidden;
+}
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  pointer-events: none; z-index: 0;
+  background-image:
+    linear-gradient(rgba(41,202,200,0.022) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(41,202,200,0.022) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+* { position: relative; z-index: 1; }
+a { color: inherit; text-decoration: none; }
+ul { list-style: none; }
+
+/* =====================================================
+   MARQUEE
+===================================================== */
+.marquee-bar {
+  position: sticky; top: 0; z-index: 200;
+  background: #0c1840;
+  border-bottom: 1px solid var(--border);
+  height: 34px; overflow: hidden;
+  display: flex; align-items: center;
+  font-family: var(--font-mono);
+  font-size: 11px; color: var(--accent);
+  letter-spacing: 0.5px; text-transform: uppercase;
+}
+.marquee-bar::before, .marquee-bar::after {
+  content: ''; position: absolute; top: 0; bottom: 0; width: 60px;
+  z-index: 2; pointer-events: none;
+}
+.marquee-bar::before { left: 0; background: linear-gradient(90deg,#0c1840,transparent); }
+.marquee-bar::after  { right:0; background: linear-gradient(90deg,transparent,#0c1840); }
+.marquee-track {
+  display: flex; white-space: nowrap;
+  animation: mq-scroll 55s linear infinite;
+}
+@keyframes mq-scroll { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+.mq-item {
+  display: inline-flex; align-items: center;
+  gap: 8px; padding: 0 24px;
+}
+.mq-item i { font-size: 9px; opacity: 0.7; }
+.mq-sep { display: inline-block; width: 3px; height: 3px; background: var(--accent); border-radius: 50%; opacity: 0.35; margin: 0 4px; flex-shrink: 0; }
+.mq-scan {
+  position: absolute; top: 0; height: 100%; width: 2px;
+  background: linear-gradient(transparent, var(--accent), transparent);
+  opacity: 0.5; animation: mq-scan 6s linear infinite; z-index: 3;
+}
+@keyframes mq-scan { from{left:-2px} to{left:calc(100% + 2px)} }
+
+/* =====================================================
+   HEADER
+===================================================== */
+.site-header {
+  background: rgba(5,13,31,0.97);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  height: 68px; padding: 0 3rem;
+  display: flex; align-items: center; gap: 2rem;
+}
+.brand { display: flex; align-items: center; gap: 14px; flex-shrink: 0; }
+.brand-atom { width: 42px; height: 42px; flex-shrink: 0; }
+.brand-atom svg { width:100%; height:100%; animation: atom-spin 14s linear infinite; }
+@keyframes atom-spin { to{ transform: rotate(360deg); } }
+.brand-text { line-height: 1.1; }
+.brand-name {
+  font-family: var(--font-head);
+  font-size: 18px; font-weight: 800; color: #fff; letter-spacing: -0.2px;
+}
+.brand-name span { color: var(--accent); }
+.brand-sub {
+  font-size: 10px; letter-spacing: 2px; text-transform: uppercase;
+  color: var(--text-muted); font-weight: 400; margin-top: 2px; display: block;
+}
+.main-nav { display: flex; align-items: center; gap: 2px; margin-left: auto; }
+.main-nav a {
+  font-family: var(--font-body); font-size: 13.5px; font-weight: 500;
+  color: var(--text-muted); padding: 7px 13px; border-radius: 6px;
+  transition: all 0.2s var(--ease);
+}
+.main-nav a:hover, .main-nav a.active { color: var(--text); background: rgba(255,255,255,0.05); }
+.main-nav a.active { color: var(--accent); }
+.nav-cta {
+  display: inline-flex; align-items: center; gap: 7px;
+  background: var(--accent); color: var(--bg) !important;
+  font-weight: 600 !important; padding: 8px 18px !important;
+  border-radius: 6px; margin-left: 8px; transition: all 0.2s var(--ease) !important;
+}
+.nav-cta:hover {
+  background: #20b8b6 !important; color: var(--bg) !important;
+  transform: translateY(-1px); box-shadow: 0 4px 18px rgba(41,202,200,0.35) !important;
+}
+.nav-cta i { font-size: 11px; }
+
+/* =====================================================
+   SHARED LAYOUT
+===================================================== */
+.wrap { max-width: 1260px; margin: 0 auto; padding: 0 3rem; }
+section { padding: 5.5rem 0; border-top: 1px solid var(--border2); }
+.sec-label {
+  display: flex; align-items: center; gap: 8px;
+  font-family: var(--font-mono); font-size: 10px; letter-spacing: 2.5px;
+  text-transform: uppercase; color: var(--accent); margin-bottom: 8px;
+}
+.sec-label::before { content:''; width:14px; height:1px; background:var(--accent); flex-shrink:0; }
+.sec-title {
+  font-family: var(--font-head); font-size: clamp(1.7rem,3vw,2.3rem);
+  font-weight: 800; color: #fff; letter-spacing: -0.5px; line-height: 1.1;
+}
+.sec-desc { font-size: 14px; color: var(--text-muted); margin-top: 7px; font-weight: 300; line-height: 1.75; }
+.sec-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-bottom: 2.5rem; flex-wrap: wrap; }
+.sec-link {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 13px; font-weight: 500; color: var(--accent);
+  transition: gap 0.2s; flex-shrink: 0;
+}
+.sec-link:hover { gap: 10px; }
+.sec-link i { font-size: 10px; }
+
+/* Buttons */
+.btn-primary {
+  display: inline-flex; align-items: center; gap: 9px;
+  background: var(--accent); color: var(--bg);
+  font-family: var(--font-body); font-size: 14px; font-weight: 600;
+  padding: 12px 26px; border-radius: var(--radius-sm);
+  border: none; cursor: pointer; letter-spacing: 0.2px;
+  transition: all 0.2s var(--ease);
+}
+.btn-primary:hover { background: #20b8b6; transform: translateY(-2px); box-shadow: 0 6px 22px rgba(41,202,200,0.38); }
+.btn-secondary {
+  display: inline-flex; align-items: center; gap: 9px;
+  background: transparent; color: var(--text);
+  font-family: var(--font-body); font-size: 14px; font-weight: 500;
+  padding: 12px 26px; border-radius: var(--radius-sm);
+  border: 1px solid var(--border2); cursor: pointer;
+  transition: all 0.2s var(--ease);
+}
+.btn-secondary:hover { border-color: var(--border); background: rgba(255,255,255,0.04); transform: translateY(-2px); }
+
+/* =====================================================
+   HERO
+===================================================== */
+.hero { padding: 5rem 0; }
+.hero-inner {
+  display: grid; grid-template-columns: 1fr 420px;
+  gap: 4rem; align-items: center;
+}
+@media(max-width:1050px){ .hero-inner{ grid-template-columns:1fr; } }
+.hero-eyebrow {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 2px;
+  text-transform: uppercase; color: var(--accent);
+  background: var(--accent-dim); border: 1px solid var(--border);
+  padding: 5px 14px; border-radius: 99px; margin-bottom: 1.5rem;
+}
+.hero-title {
+  font-family: var(--font-head); font-size: clamp(2.5rem,5vw,3.8rem);
+  font-weight: 800; line-height: 1.04; letter-spacing: -1.5px; color: #fff;
+  margin-bottom: 1.2rem;
+}
+.hero-title .hl {
+  color: var(--accent); position: relative; display: inline-block;
+}
+.hero-title .hl::after {
+  content:''; position: absolute; bottom: -3px; left: 0; right: 0;
+  height: 2px; background: linear-gradient(90deg,var(--accent),transparent);
+}
+.hero-sub {
+  font-size: 15.5px; font-weight: 300; color: var(--text-muted);
+  line-height: 1.8; max-width: 520px; margin-bottom: 2rem;
+}
+.hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+.hero-stats {
+  display: flex; gap: 2.5rem; flex-wrap: wrap;
+  margin-top: 2.5rem; padding-top: 2rem;
+  border-top: 1px solid var(--border2);
+}
+.hero-stat-num { font-family: var(--font-head); font-size: 24px; font-weight: 800; color: #fff; }
+.hero-stat-label { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; font-weight: 400; }
+
+/* Intro card */
+.intro-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); overflow: hidden;
+  box-shadow: 0 8px 40px rgba(0,0,0,0.5);
+}
+.intro-vid { position: relative; aspect-ratio: 16/9; background: #000; }
+.intro-vid iframe { width:100%; height:100%; border:none; display:block; }
+.intro-vid-badge {
+  position: absolute; top: 12px; left: 12px;
+  background: rgba(0,0,0,0.72); backdrop-filter: blur(8px);
+  color: var(--accent); font-family: var(--font-mono); font-size: 9px;
+  letter-spacing: 1.5px; text-transform: uppercase;
+  padding: 5px 10px; border-radius: 4px; border: 1px solid rgba(41,202,200,0.3);
+  z-index: 10;
+}
+.intro-info { padding: 1.25rem 1.5rem; }
+.intro-info h3 { font-family: var(--font-head); font-size: 15px; font-weight: 700; color: #fff; margin-bottom: 4px; }
+.intro-info p  { font-size: 12.5px; color: var(--text-muted); line-height: 1.65; }
+.intro-meta {
+  display: flex; gap: 14px; margin-top: 10px;
+  padding-top: 10px; border-top: 1px solid var(--border2);
+}
+.intro-meta-item {
+  display: flex; align-items: center; gap: 5px;
+  font-family: var(--font-mono); font-size: 10px; color: var(--text-muted);
+}
+.intro-meta-item i { color: var(--accent); font-size: 9px; }
+
+/* =====================================================
+   FORMULA STRIP
+===================================================== */
+.formula-strip {
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  padding: 1rem 0; overflow: hidden;
+}
+.formula-track {
+  display: flex; white-space: nowrap;
+  animation: fm-scroll 50s linear infinite;
+}
+@keyframes fm-scroll { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+.fm-chip {
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 0 28px; border-right: 1px solid var(--border2);
+  font-family: var(--font-mono); font-size: 13px; color: var(--text-muted);
+  white-space: nowrap;
+}
+.fm-chip .eq  { color: var(--accent); font-weight: 500; }
+.fm-chip .nm  { font-size: 9.5px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 1px; }
+
+/* =====================================================
+   TOPIC CARDS
+===================================================== */
+.topics-grid {
+  display: grid;
+  grid-template-columns: repeat(4,1fr);
+  gap: 20px;
+}
+@media(max-width:1100px){ .topics-grid{ grid-template-columns:repeat(3,1fr); } }
+@media(max-width:760px) { .topics-grid{ grid-template-columns:repeat(2,1fr); } }
+@media(max-width:480px) { .topics-grid{ grid-template-columns:1fr; } }
+
+.tc {
+  display: block; border-radius: var(--radius);
+  overflow: hidden; cursor: pointer;
+  aspect-ratio: 3/4; position: relative;
+}
+.tc-inner {
+  width:100%; height:100%;
+  border-radius: var(--radius);
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.07);
+  transition: transform 0.5s cubic-bezier(0.23,1,0.32,1), box-shadow 0.5s;
+}
+.tc:hover .tc-inner {
+  transform: perspective(900px) rotateY(5deg) rotateX(-4deg) translateY(-5px);
+  box-shadow: -6px 18px 50px rgba(0,0,0,0.65), 0 0 0 1px rgba(41,202,200,0.2);
+}
+
+/* gradient background layer */
+.tc-bg {
+  position: absolute; inset: 0;
+  transition: transform 0.6s ease;
+}
+.tc:hover .tc-bg { transform: scale(1.04); }
+
+/* Per-card gradients */
+.tc-mech .tc-bg    { background: linear-gradient(155deg,#081428 0%,#0d2a5c 40%,#1468a0 75%,#0a90b0 100%); }
+.tc-thermo .tc-bg  { background: linear-gradient(155deg,#180900 0%,#782c00 40%,#c45000 75%,#f59e0b 100%); }
+.tc-waves .tc-bg   { background: linear-gradient(155deg,#001318 0%,#004b6a 40%,#006d8e 75%,#1da8c6 100%); }
+.tc-em .tc-bg      { background: linear-gradient(155deg,#0f0820 0%,#2c1a5c 40%,#5a3da6 75%,#7c5cee 100%); }
+.tc-optics .tc-bg  { background: linear-gradient(155deg,#001214 0%,#004a42 40%,#007865 75%,#00bfa0 100%); }
+.tc-modern .tc-bg  { background: linear-gradient(155deg,#050a1e 0%,#0a1e48 40%,#1b3476 75%,#2565eb 100%); }
+.tc-quantum .tc-bg { background: linear-gradient(155deg,#180010 0%,#5c0a2c 40%,#9a1a48 75%,#e81e7a 100%); }
+.tc-astro .tc-bg   { background: linear-gradient(155deg,#020408 0%,#080f24 40%,#0d1f50 75%,#19307a 100%); }
+
+/* Overlay — stronger at bottom so text is always legible */
+.tc-ov {
+  position: absolute; inset: 0;
+  background: linear-gradient(to bottom,
+    rgba(0,0,0,0.0) 0%,
+    rgba(0,0,0,0.12) 30%,
+    rgba(0,0,0,0.80) 62%,
+    rgba(0,0,0,0.97) 100%
+  );
+}
+
+/* Unit badge — top left pill */
+.tc-badge {
+  position: absolute; top: 16px; left: 16px;
+  background: rgba(0,0,0,0.45); backdrop-filter: blur(6px);
+  border: 1px solid rgba(255,255,255,0.14);
+  border-radius: 99px; padding: 4px 11px;
+  font-family: var(--font-mono); font-size: 9px;
+  letter-spacing: 1.5px; text-transform: uppercase;
+  color: rgba(255,255,255,0.75); z-index: 5;
+}
+
+/* ── All content lives in a single flex-column anchored to the bottom ──
+   Nothing is absolutely positioned inside except .tc-badge (top-left pill).
+   This prevents any overlap between icon, title, tags, arrow.          */
+.tc-body {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  padding: 1.25rem;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Unit label */
+.tc-unit {
+  font-family: var(--font-mono); font-size: 9px; letter-spacing: 2px;
+  text-transform: uppercase; color: var(--accent);
+  display: block; margin-bottom: 7px;
+}
+
+/* Title row: name on left, icon on right — always same row, no float */
+.tc-title-row {
+  display: flex; align-items: flex-start;
+  justify-content: space-between; gap: 10px;
+  margin-bottom: 7px;
+}
+.tc-name {
+  font-family: var(--font-head); font-size: 18px; font-weight: 800;
+  color: #fff; line-height: 1.2; letter-spacing: -0.3px;
+  flex: 1; min-width: 0;
+}
+.tc-icon {
+  width: 40px; height: 40px; border-radius: 10px; flex-shrink: 0;
+  background: rgba(255,255,255,0.10); backdrop-filter: blur(6px);
+  border: 1px solid rgba(255,255,255,0.15);
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.25s;
+}
+.tc-icon i { font-size: 16px; color: #fff; opacity: 0.88; }
+.tc:hover .tc-icon { background: rgba(41,202,200,0.22); border-color: rgba(41,202,200,0.5); }
+.tc:hover .tc-icon i { color: var(--accent); opacity: 1; }
+
+/* Short description */
+.tc-sub {
+  font-size: 11.5px; color: rgba(255,255,255,0.58);
+  font-weight: 300; line-height: 1.5;
+}
+
+/* Tags — collapse to zero height, expand on hover */
+.tc-tags {
+  display: flex; flex-wrap: wrap; gap: 5px;
+  overflow: hidden;
+  max-height: 0; opacity: 0; margin-top: 0;
+  transition: max-height 0.35s ease, opacity 0.3s ease, margin-top 0.3s ease;
+}
+.tc:hover .tc-tags { max-height: 56px; opacity: 1; margin-top: 9px; }
+.tc-tag {
+  font-family: var(--font-mono); font-size: 8px; letter-spacing: 0.8px;
+  text-transform: uppercase; color: rgba(255,255,255,0.72);
+  background: rgba(0,0,0,0.45); border-radius: 3px; padding: 3px 7px;
+}
+
+/* Arrow — collapses to zero, expands below tags on hover */
+.tc-arrow {
+  display: flex; align-items: center; justify-content: flex-end;
+  overflow: hidden;
+  max-height: 0; opacity: 0; margin-top: 0;
+  transition: max-height 0.3s ease 0.06s, opacity 0.25s ease 0.06s, margin-top 0.3s ease;
+}
+.tc-arrow-btn {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--accent);
+  display: flex; align-items: center; justify-content: center;
+}
+.tc-arrow-btn i { font-size: 10px; color: var(--bg); }
+.tc:hover .tc-arrow { max-height: 40px; opacity: 1; margin-top: 8px; }
+
+/* =====================================================
+   VIDEO + NOTES
+===================================================== */
+.vn-grid {
+  display: grid; grid-template-columns: 1fr 350px;
+  gap: 24px; align-items: start;
+}
+@media(max-width:960px){ .vn-grid{ grid-template-columns:1fr; } }
+
+.featured-video {
+  background: #000; border: 1px solid var(--border);
+  border-radius: var(--radius); overflow: hidden;
+  margin-bottom: 20px;
+}
+.fv-embed { position: relative; aspect-ratio:16/9; }
+.fv-embed iframe { width:100%; height:100%; border:none; display:block; }
+.fv-info { padding: 1.25rem 1.5rem; background: var(--surface); }
+.fv-info h3 {
+  font-family: var(--font-head); font-size: 17px; font-weight: 700;
+  color: #fff; margin-bottom: 6px; line-height: 1.3;
+}
+.fv-info p { font-size: 13px; color: var(--text-muted); font-weight: 300; line-height: 1.65; }
+.vt-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.vtag {
+  font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 1px;
+  text-transform: uppercase; color: var(--accent);
+  background: var(--accent-dim); border: 1px solid var(--border);
+  border-radius: 4px; padding: 4px 10px;
+}
+
+/* thumb gradients — kept for potential future use */
+
+/* =====================================================
+   NOTES SIDEBAR
+===================================================== */
+.notes-panel {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); overflow: hidden;
+  position: sticky; top: 110px;
+}
+.notes-head {
+  padding: 13px 18px; border-bottom: 1px solid var(--border);
+  background: rgba(41,202,200,0.04);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.notes-head h4 {
+  font-family: var(--font-head); font-size: 13px; font-weight: 700; color: #fff;
+  display: flex; align-items: center; gap: 8px;
+}
+.notes-head h4 i { color: var(--accent); font-size: 11px; }
+.note-live {
+  width: 7px; height: 7px; border-radius: 50%; background: var(--accent);
+  animation: nlive 1.6s infinite;
+}
+@keyframes nlive {
+  0%,100%{ opacity:1; box-shadow:0 0 0 0 rgba(41,202,200,0.4); }
+  50%    { opacity:0.7; box-shadow:0 0 0 5px rgba(41,202,200,0); }
+}
+
+.notes-body {
+  padding: 16px 18px; font-size: 12.5px; color: var(--text-muted);
+  line-height: 1.78; max-height: 510px; overflow-y: auto;
+}
+.notes-body::-webkit-scrollbar { width: 3px; }
+.notes-body::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+.nt-heading {
+  font-family: var(--font-head); font-size: 11.5px; font-weight: 700;
+  color: #fff; text-transform: uppercase; letter-spacing: 0.5px;
+  display: flex; align-items: center; gap: 8px;
+  margin: 0 0 8px;
+}
+.nt-heading::after { content:''; flex:1; height:1px; background:var(--border); }
+.nt-block { margin-bottom: 16px; }
+.nt-block p { margin-bottom: 5px; }
+.nt-kw { color: var(--text); font-weight: 500; }
+.nt-ac { color: var(--accent); }
+
+.nt-eq {
+  background: rgba(41,202,200,0.07); border-left: 2px solid var(--accent);
+  border-radius: 0 4px 4px 0; padding: 7px 12px;
+  font-family: var(--font-mono); font-size: 12.5px; color: #fff;
+  margin: 7px 0; letter-spacing: 0.4px;
+}
+.nt-eq-c {
+  font-family: var(--font-mono); font-size: 9px;
+  color: var(--text-dim); margin-top: 3px; letter-spacing: 0.3px;
+}
+.nt-ul { margin: 6px 0; display: flex; flex-direction: column; gap: 5px; }
+.nt-ul li { display: flex; align-items: baseline; gap: 8px; font-size: 12px; }
+.nt-ul li::before { content:'—'; color:var(--accent); font-size:10px; flex-shrink:0; }
+.nt-div { height: 1px; background: var(--border); margin: 12px 0; }
+
+.nt-callout {
+  background: rgba(245,158,11,0.07); border: 1px solid rgba(245,158,11,0.22);
+  border-radius: 5px; padding: 9px 11px; margin: 9px 0;
+  font-size: 11.5px; color: #fbbf24;
+  display: flex; gap: 8px; align-items: flex-start;
+}
+.nt-callout i { flex-shrink:0; margin-top:2px; font-size:10px; }
+
+.nt-dl {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  width: 100%; padding: 10px; margin-top: 4px;
+  background: var(--accent-dim); border: 1px solid var(--border);
+  border-radius: 5px; color: var(--accent);
+  font-size: 12px; font-weight: 500; cursor: pointer;
+  transition: all 0.2s;
+}
+.nt-dl:hover { background: rgba(41,202,200,0.18); border-color: var(--accent); }
+.nt-dl i { font-size: 11px; }
+
+/* =====================================================
+   RESOURCES
+===================================================== */
+.res-grid {
+  display: grid; grid-template-columns: repeat(2,1fr); gap: 18px;
+}
+@media(max-width:640px){ .res-grid{ grid-template-columns:1fr; } }
+
+.res-card {
+  background: var(--surface); border: 1px solid var(--border2);
+  border-radius: var(--radius); padding: 1.5rem; cursor: pointer;
+  transition: all 0.25s var(--ease); overflow: hidden; position: relative;
+}
+.res-card::after {
+  content:''; position: absolute; inset: 0;
+  background: linear-gradient(135deg, transparent 55%, rgba(41,202,200,0.04));
+  pointer-events: none;
+}
+.res-card:hover {
+  border-color: rgba(41,202,200,0.3); transform: translateY(-3px);
+  box-shadow: 0 0 30px rgba(41,202,200,0.12), 0 8px 30px rgba(0,0,0,0.4);
+}
+
+/* Folder component */
+.folder {
+  position: relative; width: 56px; height: 42px; margin-bottom: 1rem;
+}
+.f-back {
+  position: absolute; bottom: 0;
+  width: 56px; height: 36px; border-radius: 0 6px 6px 6px;
+}
+.f-back::before {
+  content:''; position: absolute; bottom:100%; left:0;
+  width:20px; height:8px; border-radius:4px 4px 0 0;
+  background: inherit;
+}
+.f-back::after {
+  content:''; position: absolute; bottom:100%; left:17px;
+  width:8px; height:6px; background: inherit;
+  clip-path: polygon(0 50%, 0 100%, 50% 100%);
+}
+.f-p { position: absolute; inset: 2px; border-radius: 4px; transform-origin: bottom; transition: transform 0.3s cubic-bezier(0.4,0,0.2,1); }
+.f-front {
+  position: absolute; bottom:0;
+  width:56px; height:34px; border-radius:0 6px 6px 6px;
+  display: flex; align-items: center; justify-content: center;
+  transform-origin: bottom;
+  transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
+}
+.f-front i { font-size: 14px; color: rgba(255,255,255,0.88); }
+
+.res-card:hover .f-p1 { transform: rotateX(-20deg); }
+.res-card:hover .f-p2 { transform: rotateX(-32deg); }
+.res-card:hover .f-p3 { transform: rotateX(-44deg); }
+.res-card:hover .f-front { transform: rotateX(-50deg) translateY(1px); }
+
+/* blue */
+.fb .f-back, .fb .f-front { background: #1a3a6a; }
+.fb .f-front { background: linear-gradient(to top,#1a4a8a,#2563eb); box-shadow: inset 0 12px 20px #3b82f6; }
+.res-card:hover .fb .f-front { box-shadow: inset 0 18px 32px #60a5fa; }
+.fb .f-p1 { background: #1e3a5a; } .fb .f-p2 { background: #203f66; } .fb .f-p3 { background: #224572; }
+/* teal */
+.ft .f-back, .ft .f-front { background: #0d3a38; }
+.ft .f-front { background: linear-gradient(to top,#0d4a46,#0d9488); box-shadow: inset 0 12px 20px #14b8a6; }
+.res-card:hover .ft .f-front { box-shadow: inset 0 18px 32px #2dd4bf; }
+.ft .f-p1 { background: #0f3a36; } .ft .f-p2 { background: #104040; } .ft .f-p3 { background: #114545; }
+/* amber */
+.fa .f-back, .fa .f-front { background: #4a2a00; }
+.fa .f-front { background: linear-gradient(to top,#78350f,#d97706); box-shadow: inset 0 12px 20px #f59e0b; }
+.res-card:hover .fa .f-front { box-shadow: inset 0 18px 32px #fbbf24; }
+.fa .f-p1 { background: #3d2200; } .fa .f-p2 { background: #432600; } .fa .f-p3 { background: #4a2a00; }
+/* purple */
+.fp .f-back, .fp .f-front { background: #2d1a5e; }
+.fp .f-front { background: linear-gradient(to top,#3b1f8c,#6c63ff); box-shadow: inset 0 12px 20px #818cf8; }
+.res-card:hover .fp .f-front { box-shadow: inset 0 18px 32px #a5b4fc; }
+.fp .f-p1 { background: #261a52; } .fp .f-p2 { background: #2a1c5c; } .fp .f-p3 { background: #2e1e66; }
+/* red */
+.fr .f-back, .fr .f-front { background: #4a0a0a; }
+.fr .f-front { background: linear-gradient(to top,#7f1d1d,#dc2626); box-shadow: inset 0 12px 20px #ef4444; }
+.res-card:hover .fr .f-front { box-shadow: inset 0 18px 32px #f87171; }
+.fr .f-p1 { background: #3d0808; } .fr .f-p2 { background: #430a0a; } .fr .f-p3 { background: #4a0c0c; }
+/* green */
+.fg .f-back, .fg .f-front { background: #0a2e18; }
+.fg .f-front { background: linear-gradient(to top,#14532d,#16a34a); box-shadow: inset 0 12px 20px #22c55e; }
+.res-card:hover .fg .f-front { box-shadow: inset 0 18px 32px #4ade80; }
+.fg .f-p1 { background: #0a2614; } .fg .f-p2 { background: #0a2c16; } .fg .f-p3 { background: #0c3018; }
+
+.res-card h3 { font-family: var(--font-head); font-size: 15px; font-weight: 700; color: #fff; margin-bottom: 4px; }
+.res-card p  { font-size: 12.5px; color: var(--text-muted); line-height: 1.65; font-weight: 300; }
+.res-foot {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border2);
+}
+.res-count { font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 1px; color: var(--text-muted); text-transform: uppercase; }
+.res-action { display: flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 500; color: var(--accent); transition: gap 0.2s; }
+.res-action i { font-size: 10px; }
+.res-card:hover .res-action { gap: 8px; }
+
+/* =====================================================
+   ABOUT
+===================================================== */
+.about-grid {
+  display: grid; grid-template-columns: 1fr 360px;
+  gap: 4rem; align-items: center;
+}
+@media(max-width:900px){ .about-grid{ grid-template-columns:1fr; } }
+
+.about-profile {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); overflow: hidden;
+}
+.ap-header {
+  height: 90px;
+  background: linear-gradient(135deg,#0d1640,#1a3278,#29cac8);
+}
+.ap-avatar {
+  width: 68px; height: 68px; border-radius: 50%;
+  background: linear-gradient(135deg,#112244,var(--accent));
+  border: 3px solid var(--surface); margin: -34px auto 0;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-head); font-size: 22px; font-weight: 800; color: #fff;
+  letter-spacing: -1px; position: relative; z-index: 2;
+}
+.ap-body { padding: 12px 20px 20px; text-align: center; }
+.ap-name { font-family: var(--font-head); font-size: 17px; font-weight: 800; color: #fff; margin-bottom: 2px; }
+.ap-role { font-size: 11.5px; color: var(--accent); font-weight: 500; letter-spacing: 0.5px; margin-bottom: 10px; }
+.ap-bio { font-size: 12.5px; color: var(--text-muted); line-height: 1.7; font-weight: 300; }
+.ap-stats {
+  display: grid; grid-template-columns: repeat(3,1fr);
+  margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border2);
+}
+.ap-num { font-family: var(--font-head); font-size: 18px; font-weight: 800; color: #fff; }
+.ap-lbl { font-size: 10px; color: var(--text-muted); margin-top: 1px; }
+
+.about-text .sec-title { margin-bottom: 14px; }
+.about-text p { font-size: 14px; color: var(--text-muted); line-height: 1.85; font-weight: 300; margin-bottom: 13px; }
+.about-feats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px; }
+@media(max-width:600px){ .about-feats{ grid-template-columns:1fr; } }
+.about-feat { display: flex; gap: 12px; align-items: flex-start; }
+.af-icon {
+  width: 36px; height: 36px; border-radius: 8px;
+  background: var(--accent-dim); border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.af-icon i { font-size: 14px; color: var(--accent); }
+.af-text h4 { font-family: var(--font-head); font-size: 13px; font-weight: 700; color: #fff; margin-bottom: 2px; }
+.af-text p  { font-size: 11.5px; color: var(--text-muted); line-height: 1.55; margin: 0; }
+
+/* =====================================================
+   FOOTER
+===================================================== */
+.site-footer {
+  background: var(--bg2); border-top: 1px solid var(--border);
+  padding: 3.5rem 3rem 2rem;
+}
+.footer-inner { max-width: 1260px; margin: 0 auto; }
+.footer-grid {
+  display: grid; grid-template-columns: 260px 1fr 1fr 1fr;
+  gap: 2.5rem; margin-bottom: 2.5rem;
+}
+@media(max-width:880px){ .footer-grid{ grid-template-columns:1fr 1fr; } }
+@media(max-width:540px){ .footer-grid{ grid-template-columns:1fr; } }
+
+.f-brand-name { font-family: var(--font-head); font-size: 17px; font-weight: 800; color: #fff; margin-bottom: 4px; }
+.f-brand-name span { color: var(--accent); }
+.f-brand-desc { font-size: 12.5px; color: var(--text-muted); line-height: 1.7; font-weight: 300; margin: 8px 0 16px; }
+.f-socials { display: flex; gap: 8px; }
+.f-soc-btn {
+  width: 34px; height: 34px; border-radius: 8px;
+  border: 1px solid var(--border2);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--text-muted); cursor: pointer; transition: all 0.2s;
+}
+.f-soc-btn:hover { border-color: var(--border); color: var(--accent); background: var(--accent-dim); }
+.f-soc-btn i { font-size: 13px; }
+
+.f-col h4 { font-family: var(--font-head); font-size: 11px; font-weight: 700; color: #fff; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 14px; }
+.f-col ul { display: flex; flex-direction: column; gap: 9px; }
+.f-col li a { font-size: 13px; color: var(--text-muted); display: flex; align-items: center; gap: 6px; transition: color 0.2s; }
+.f-col li a:hover { color: var(--accent); }
+.f-col li a i { font-size: 9px; opacity: 0; transition: opacity 0.2s; }
+.f-col li a:hover i { opacity: 1; }
+
+.footer-bottom {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 1rem; flex-wrap: wrap;
+  padding-top: 1.5rem; border-top: 1px solid var(--border2);
+}
+.f-copy  { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.5px; color: var(--text-dim); }
+.f-copy span { color: var(--text-muted); }
+.f-disc  { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.5px; color: var(--text-dim); }
+
+/* =====================================================
+   RESPONSIVE OVERRIDES
+===================================================== */
+@media(max-width:768px){
+  .site-header { padding: 0 1.5rem; }
+  .main-nav { display: none; }
+  .wrap { padding: 0 1.5rem; }
+  section { padding: 3.5rem 0; }
+  .hero { padding: 3rem 0; }
+  .hero-stats { gap: 1.5rem; }
+  .site-footer { padding: 2.5rem 1.5rem 1.5rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- ════════ MARQUEE ════════ -->
+<div class="marquee-bar">
+  <div class="mq-scan"></div>
+  <div class="marquee-track">
+    <div class="mq-item"><i class="fas fa-atom"></i> Mr G's Physics Lab</div><span class="mq-sep"></span>
+    <div class="mq-item"><i class="fas fa-circle-dot"></i> Classical Mechanics</div><span class="mq-sep"></span>
+    <div class="mq-item"><i class="fas fa-circle-dot"></i> Thermodynamics</div><span class="mq-sep"></span>
+    <div class="mq-item"><i class="fas fa-circle-dot"></i> Waves &amp; Optics</div><span class="mq-sep"></span>
+    <div class="mq-item"><i class="fas fa-circle-dot"></i> Electromagnetism</div><span class="mq-sep"></span>
+    <div class="mq-item"><i class="fas fa-circle-dot"></i> Modern Physics</div><span class="mq-sep"></span>
+    <div class="mq-item"><i class="fas fa-circle-dot"></i> Quantum Mechanics</div><span class="mq-sep"></span>
+    <div class="mq-item"><i class="fas fa-circle-dot"></i> Nuclear &amp; Astrophysics</div><span class="mq-sep"></span>
+    <div class="mq-item"><i class="fas fa-circle-dot"></i> F = ma &nbsp;·&nbsp; E = mc² &nbsp;·&nbsp; E = hf</div><span class="mq-sep"></span>
+    <div class="mq-item"><i class="fas fa-circle-dot"></i> New notes uploaded weekly</div><span class="mq-sep"></span>
+    <!-- duplicate for seamless loop -->
+    <div class="mq-item"><i class="fas fa-atom"></i> Mr G's Physics Lab</div><span class="mq-sep"></span>
+    <div class="mq-item"><i class="fas fa-circle-dot"></i> Classical Mechanics</div><span class="mq-sep"></span>
+    <div class="mq-item"><i class="fas fa-circle-dot"></i> Thermodynamics</div><span class="mq-sep"></span>
+    <div class="mq-item"><i class="fas fa-circle-dot"></i> Waves &amp; Optics</div><span class="mq-sep"></span>
+    <div class="mq-item"><i class="fas fa-circle-dot"></i> Electromagnetism</div><span class="mq-sep"></span>
+    <div class="mq-item"><i class="fas fa-circle-dot"></i> Modern Physics</div><span class="mq-sep"></span>
+    <div class="mq-item"><i class="fas fa-circle-dot"></i> Quantum Mechanics</div><span class="mq-sep"></span>
+    <div class="mq-item"><i class="fas fa-circle-dot"></i> Nuclear &amp; Astrophysics</div><span class="mq-sep"></span>
+    <div class="mq-item"><i class="fas fa-circle-dot"></i> F = ma &nbsp;·&nbsp; E = mc² &nbsp;·&nbsp; E = hf</div><span class="mq-sep"></span>
+    <div class="mq-item"><i class="fas fa-circle-dot"></i> New notes uploaded weekly</div><span class="mq-sep"></span>
+  </div>
+</div>
+
+<!-- ════════ HEADER ════════ -->
+<header class="site-header">
+  <div class="brand">
+    <div class="brand-atom">
+      <svg viewBox="0 0 42 42" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="21" cy="21" rx="19" ry="6.5" stroke="#29cac8" stroke-width="1.2" opacity="0.55"/>
+        <ellipse cx="21" cy="21" rx="19" ry="6.5" stroke="#6c63ff" stroke-width="1.2" transform="rotate(60 21 21)" opacity="0.48"/>
+        <ellipse cx="21" cy="21" rx="19" ry="6.5" stroke="#29cac8" stroke-width="1.2" transform="rotate(120 21 21)" opacity="0.42"/>
+        <circle cx="21" cy="21" r="3.2" fill="#29cac8"/>
+        <circle cx="40" cy="21" r="1.8" fill="#f59e0b"/>
+        <circle cx="11.5" cy="7.5" r="1.6" fill="#6c63ff"/>
+      </svg>
+    </div>
+    <div class="brand-text">
+      <span class="brand-name">Mr <span>G</span>'s Physics Lab</span>
+      <span class="brand-sub">A-Level &amp; IB Physics</span>
+    </div>
+  </div>
+  <nav class="main-nav">
+    <a href="#hero" class="active">Home</a>
+    <a href="#topics">Topics</a>
+    <a href="#videos">Videos</a>
+    <a href="#resources">Resources</a>
+    <a href="#about">About</a>
+    <a href="https://youtube.com" target="_blank" class="nav-cta">
+      <i class="fab fa-youtube"></i> Subscribe
+    </a>
+  </nav>
+</header>
+
+<!-- ════════ HERO ════════ -->
+<div id="hero" class="wrap">
+  <div class="hero">
+    <div class="hero-inner">
+      <div>
+        <div class="hero-eyebrow"><i class="fas fa-atom"></i> Physics Made Clear</div>
+        <h1 class="hero-title">
+          Learn Physics<br>the <span class="hl">Right Way</span>
+        </h1>
+        <p class="hero-sub">
+          Comprehensive notes, worked examples, and video lessons covering the full A-Level and IB Physics curriculum — written by Mr G, built for students who want to genuinely understand the concepts.
+        </p>
+        <div class="hero-actions">
+          <a href="#topics" class="btn-primary"><i class="fas fa-book-open"></i> Browse Topics</a>
+          <a href="#videos" class="btn-secondary"><i class="fas fa-play"></i> Watch Lessons</a>
+        </div>
+        <div class="hero-stats">
+          <div><div class="hero-stat-num">8</div><div class="hero-stat-label">Core Topics</div></div>
+          <div><div class="hero-stat-num">120+</div><div class="hero-stat-label">Video Lessons</div></div>
+          <div><div class="hero-stat-num">300+</div><div class="hero-stat-label">Notes Pages</div></div>
+          <div><div class="hero-stat-num">40k+</div><div class="hero-stat-label">Students Helped</div></div>
+        </div>
+      </div>
+      <div>
+        <div class="intro-card">
+          <div class="intro-vid">
+            <div class="intro-vid-badge">Introduction</div>
+            <iframe src="https://www.youtube.com/embed/ZM8ECpBuQYE"
+              title="Welcome to Mr G's Physics Lab"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowfullscreen></iframe>
+          </div>
+          <div class="intro-info">
+            <h3>Welcome to Mr G's Physics Lab</h3>
+            <p>An introduction to the channel — what to expect, how the notes are structured, and how to get the most out of each lesson.</p>
+            <div class="intro-meta">
+              <div class="intro-meta-item"><i class="fas fa-clock"></i> 8 min</div>
+              <div class="intro-meta-item"><i class="fas fa-graduation-cap"></i> All levels</div>
+              <div class="intro-meta-item"><i class="fas fa-list"></i> Introduction</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════ FORMULA STRIP ════════ -->
+<div class="formula-strip">
+  <div class="formula-track">
+    <div class="fm-chip"><span class="nm">Newton 2nd</span><span class="eq">F = ma</span></div>
+    <div class="fm-chip"><span class="nm">Mass-Energy</span><span class="eq">E = mc²</span></div>
+    <div class="fm-chip"><span class="nm">Planck</span><span class="eq">E = hf</span></div>
+    <div class="fm-chip"><span class="nm">Ohm's Law</span><span class="eq">V = IR</span></div>
+    <div class="fm-chip"><span class="nm">Kinetic Energy</span><span class="eq">KE = ½mv²</span></div>
+    <div class="fm-chip"><span class="nm">Coulomb</span><span class="eq">F = kq₁q₂/r²</span></div>
+    <div class="fm-chip"><span class="nm">Wave Speed</span><span class="eq">v = fλ</span></div>
+    <div class="fm-chip"><span class="nm">Thermodynamics</span><span class="eq">ΔU = Q − W</span></div>
+    <div class="fm-chip"><span class="nm">Gravitation</span><span class="eq">F = Gm₁m₂/r²</span></div>
+    <div class="fm-chip"><span class="nm">de Broglie</span><span class="eq">λ = h/p</span></div>
+    <div class="fm-chip"><span class="nm">Lorentz Force</span><span class="eq">F = qvB</span></div>
+    <div class="fm-chip"><span class="nm">Ideal Gas</span><span class="eq">PV = nRT</span></div>
+    <div class="fm-chip"><span class="nm">Snell's Law</span><span class="eq">n₁sinθ₁ = n₂sinθ₂</span></div>
+    <div class="fm-chip"><span class="nm">Decay Activity</span><span class="eq">A = λN</span></div>
+    <!-- duplicate -->
+    <div class="fm-chip"><span class="nm">Newton 2nd</span><span class="eq">F = ma</span></div>
+    <div class="fm-chip"><span class="nm">Mass-Energy</span><span class="eq">E = mc²</span></div>
+    <div class="fm-chip"><span class="nm">Planck</span><span class="eq">E = hf</span></div>
+    <div class="fm-chip"><span class="nm">Ohm's Law</span><span class="eq">V = IR</span></div>
+    <div class="fm-chip"><span class="nm">Kinetic Energy</span><span class="eq">KE = ½mv²</span></div>
+    <div class="fm-chip"><span class="nm">Coulomb</span><span class="eq">F = kq₁q₂/r²</span></div>
+    <div class="fm-chip"><span class="nm">Wave Speed</span><span class="eq">v = fλ</span></div>
+    <div class="fm-chip"><span class="nm">Thermodynamics</span><span class="eq">ΔU = Q − W</span></div>
+    <div class="fm-chip"><span class="nm">Gravitation</span><span class="eq">F = Gm₁m₂/r²</span></div>
+    <div class="fm-chip"><span class="nm">de Broglie</span><span class="eq">λ = h/p</span></div>
+    <div class="fm-chip"><span class="nm">Lorentz Force</span><span class="eq">F = qvB</span></div>
+    <div class="fm-chip"><span class="nm">Ideal Gas</span><span class="eq">PV = nRT</span></div>
+    <div class="fm-chip"><span class="nm">Snell's Law</span><span class="eq">n₁sinθ₁ = n₂sinθ₂</span></div>
+    <div class="fm-chip"><span class="nm">Decay Activity</span><span class="eq">A = λN</span></div>
+  </div>
+</div>
+
+<!-- ════════ TOPICS ════════ -->
+<section id="topics">
+  <div class="wrap">
+    <div class="sec-row">
+      <div>
+        <div class="sec-label">Physics Topics</div>
+        <h2 class="sec-title">Full Curriculum Coverage</h2>
+        <p class="sec-desc">Eight core areas — each with full notes, formula sheets, video lessons, and worked examples.</p>
+      </div>
+      <a href="#" class="sec-link">All modules <i class="fas fa-arrow-right"></i></a>
+    </div>
+
+    <div class="topics-grid">
+
+      <!-- 1 Mechanics -->
+      <a class="tc tc-mech" href="classicalmechanics.html">
+        <div class="tc-inner">
+          <div class="tc-bg"></div>
+          <div class="tc-ov"></div>
+          <div class="tc-badge">Unit 01</div>
+          <div class="tc-body">
+            <span class="tc-unit">Unit 01</span>
+            <div class="tc-title-row">
+              <div class="tc-name">Classical<br>Mechanics</div>
+              <div class="tc-icon"><i class="fas fa-arrows-up-down-left-right"></i></div>
+            </div>
+            <div class="tc-sub">Motion, forces, energy, and the laws that govern physical objects.</div>
+            <div class="tc-tags">
+              <span class="tc-tag">Kinematics</span>
+              <span class="tc-tag">Newton's Laws</span>
+              <span class="tc-tag">Momentum</span>
+              <span class="tc-tag">Rotation</span>
+            </div>
+            <div class="tc-arrow"><div class="tc-arrow-btn"><i class="fas fa-arrow-right"></i></div></div>
+          </div>
+        </div>
+      </a>
+
+      <!-- 2 Thermodynamics -->
+      <a class="tc tc-thermo" href="thermodynamics.html">
+        <div class="tc-inner">
+          <div class="tc-bg"></div>
+          <div class="tc-ov"></div>
+          <div class="tc-badge">Unit 02</div>
+          <div class="tc-body">
+            <span class="tc-unit">Unit 02</span>
+            <div class="tc-title-row">
+              <div class="tc-name">Thermo-<br>dynamics</div>
+              <div class="tc-icon"><i class="fas fa-fire-flame-curved"></i></div>
+            </div>
+            <div class="tc-sub">Heat, temperature, entropy, and the laws of energy transfer.</div>
+            <div class="tc-tags">
+              <span class="tc-tag">Heat Transfer</span>
+              <span class="tc-tag">Entropy</span>
+              <span class="tc-tag">Gas Laws</span>
+              <span class="tc-tag">Carnot Cycle</span>
+            </div>
+            <div class="tc-arrow"><div class="tc-arrow-btn"><i class="fas fa-arrow-right"></i></div></div>
+          </div>
+        </div>
+      </a>
+
+      <!-- 3 Waves -->
+      <a class="tc tc-waves" href="wavesandsound.html">
+        <div class="tc-inner">
+          <div class="tc-bg"></div>
+          <div class="tc-ov"></div>
+          <div class="tc-badge">Unit 03</div>
+          <div class="tc-body">
+            <span class="tc-unit">Unit 03</span>
+            <div class="tc-title-row">
+              <div class="tc-name">Waves<br>&amp; Sound</div>
+              <div class="tc-icon"><i class="fas fa-wave-square"></i></div>
+            </div>
+            <div class="tc-sub">Wave behaviour, sound waves, superposition, and standing waves.</div>
+            <div class="tc-tags">
+              <span class="tc-tag">Wave Properties</span>
+              <span class="tc-tag">Interference</span>
+              <span class="tc-tag">Diffraction</span>
+              <span class="tc-tag">Doppler Effect</span>
+            </div>
+            <div class="tc-arrow"><div class="tc-arrow-btn"><i class="fas fa-arrow-right"></i></div></div>
+          </div>
+        </div>
+      </a>
+
+      <!-- 4 Electromagnetism -->
+      <a class="tc tc-em" href="electromagnetism.html">
+        <div class="tc-inner">
+          <div class="tc-bg"></div>
+          <div class="tc-ov"></div>
+          <div class="tc-badge">Unit 04</div>
+          <div class="tc-body">
+            <span class="tc-unit">Unit 04</span>
+            <div class="tc-title-row">
+              <div class="tc-name">Electro-<br>magnetism</div>
+              <div class="tc-icon"><i class="fas fa-bolt"></i></div>
+            </div>
+            <div class="tc-sub">Electric and magnetic fields, circuits, and electromagnetic induction.</div>
+            <div class="tc-tags">
+              <span class="tc-tag">Electric Fields</span>
+              <span class="tc-tag">Magnetic Fields</span>
+              <span class="tc-tag">Induction</span>
+              <span class="tc-tag">Maxwell's Eqs</span>
+            </div>
+            <div class="tc-arrow"><div class="tc-arrow-btn"><i class="fas fa-arrow-right"></i></div></div>
+          </div>
+        </div>
+      </a>
+
+      <!-- 5 Optics -->
+      <a class="tc tc-optics" href="lightandoptics.html">
+        <div class="tc-inner">
+          <div class="tc-bg"></div>
+          <div class="tc-ov"></div>
+          <div class="tc-badge">Unit 05</div>
+          <div class="tc-body">
+            <span class="tc-unit">Unit 05</span>
+            <div class="tc-title-row">
+              <div class="tc-name">Light<br>&amp; Optics</div>
+              <div class="tc-icon"><i class="fas fa-eye"></i></div>
+            </div>
+            <div class="tc-sub">Geometric and physical optics, lenses, reflection, and optical instruments.</div>
+            <div class="tc-tags">
+              <span class="tc-tag">Refraction</span>
+              <span class="tc-tag">Lenses &amp; Mirrors</span>
+              <span class="tc-tag">Polarisation</span>
+              <span class="tc-tag">Spectra</span>
+            </div>
+            <div class="tc-arrow"><div class="tc-arrow-btn"><i class="fas fa-arrow-right"></i></div></div>
+          </div>
+        </div>
+      </a>
+
+      <!-- 6 Modern Physics -->
+      <a class="tc tc-modern" href="modernphysics.html">
+        <div class="tc-inner">
+          <div class="tc-bg"></div>
+          <div class="tc-ov"></div>
+          <div class="tc-badge">Unit 06</div>
+          <div class="tc-body">
+            <span class="tc-unit">Unit 06</span>
+            <div class="tc-title-row">
+              <div class="tc-name">Modern<br>Physics</div>
+              <div class="tc-icon"><i class="fas fa-atom"></i></div>
+            </div>
+            <div class="tc-sub">Special relativity, wave-particle duality, and the photoelectric effect.</div>
+            <div class="tc-tags">
+              <span class="tc-tag">Special Relativity</span>
+              <span class="tc-tag">Photoelectric</span>
+              <span class="tc-tag">Wave-Particle</span>
+              <span class="tc-tag">de Broglie</span>
+            </div>
+            <div class="tc-arrow"><div class="tc-arrow-btn"><i class="fas fa-arrow-right"></i></div></div>
+          </div>
+        </div>
+      </a>
+
+      <!-- 7 Quantum Mechanics -->
+      <a class="tc tc-quantum" href="quantummechanics.html">
+        <div class="tc-inner">
+          <div class="tc-bg"></div>
+          <div class="tc-ov"></div>
+          <div class="tc-badge">Unit 07</div>
+          <div class="tc-body">
+            <span class="tc-unit">Unit 07</span>
+            <div class="tc-title-row">
+              <div class="tc-name">Quantum<br>Mechanics</div>
+              <div class="tc-icon"><i class="fas fa-circle-nodes"></i></div>
+            </div>
+            <div class="tc-sub">Quantum states, probability amplitudes, the Schrödinger equation, and atomic models.</div>
+            <div class="tc-tags">
+              <span class="tc-tag">Schrödinger</span>
+              <span class="tc-tag">Uncertainty</span>
+              <span class="tc-tag">Spin &amp; Orbitals</span>
+              <span class="tc-tag">Tunnelling</span>
+            </div>
+            <div class="tc-arrow"><div class="tc-arrow-btn"><i class="fas fa-arrow-right"></i></div></div>
+          </div>
+        </div>
+      </a>
+
+      <!-- 8 Nuclear & Astrophysics -->
+      <a class="tc tc-astro" href="nuclearandastrophysics.html">
+        <div class="tc-inner">
+          <div class="tc-bg"></div>
+          <div class="tc-ov"></div>
+          <div class="tc-badge">Unit 08</div>
+          <div class="tc-body">
+            <span class="tc-unit">Unit 08</span>
+            <div class="tc-title-row">
+              <div class="tc-name">Nuclear &amp;<br>Astrophysics</div>
+              <div class="tc-icon"><i class="fas fa-star"></i></div>
+            </div>
+            <div class="tc-sub">Radioactive decay, nuclear reactions, stellar physics, and the expanding universe.</div>
+            <div class="tc-tags">
+              <span class="tc-tag">Radioactivity</span>
+              <span class="tc-tag">Fission / Fusion</span>
+              <span class="tc-tag">Stellar Physics</span>
+              <span class="tc-tag">Cosmology</span>
+            </div>
+            <div class="tc-arrow"><div class="tc-arrow-btn"><i class="fas fa-arrow-right"></i></div></div>
+          </div>
+        </div>
+      </a>
+
+    </div>
+  </div>
+</section>
+
+<!-- ════════ INTRO VIDEO + NOTES ════════ -->
+<section id="videos">
+  <div class="wrap">
+    <div class="sec-row">
+      <div>
+        <div class="sec-label">Introduction</div>
+        <h2 class="sec-title">Welcome to the Lab</h2>
+        <p class="sec-desc">Watch the introduction video and follow along with the notes panel — a preview of how every lesson on the channel is structured.</p>
+      </div>
+      <a href="https://youtube.com" class="sec-link" target="_blank">Visit YouTube Channel <i class="fas fa-arrow-right"></i></a>
+    </div>
+
+    <div class="vn-grid">
+      <!-- Left: intro video only -->
+      <div>
+        <div class="featured-video">
+          <div class="fv-embed">
+            <iframe
+              src="https://www.youtube.com/embed/ZM8ECpBuQYE"
+              title="Welcome to Mr G's Physics Lab"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowfullscreen></iframe>
+          </div>
+          <div class="fv-info">
+            <h3>Welcome to Mr G's Physics Lab</h3>
+            <p>An introduction to the channel — what to expect, how the notes are structured, how topics are organised, and how to get the most out of every lesson. Start here before diving into any unit.</p>
+            <div class="vt-row">
+              <span class="vtag">Introduction</span>
+              <span class="vtag">All Levels</span>
+              <span class="vtag">8 min</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: notes panel -->
+      <div class="notes-panel">
+        <div class="notes-head">
+          <h4><i class="fas fa-file-lines"></i> Lesson Notes</h4>
+          <div class="note-live" title="Notes for current lesson"></div>
+        </div>
+        <div class="notes-body">
+          <div class="nt-block">
+            <div class="nt-heading">Overview</div>
+            <p>This lesson covers Newton's three laws of motion and their application in mechanics problem-solving. These laws form the foundation of classical mechanics.</p>
+          </div>
+          <div class="nt-block">
+            <div class="nt-heading">First Law — Inertia</div>
+            <p><span class="nt-kw">Statement:</span> An object remains at rest or moves at constant velocity unless acted upon by a resultant external force.</p>
+            <div class="nt-eq">ΣF = 0 → a = 0</div>
+            <div class="nt-eq-c">// Zero net force means no change in velocity</div>
+          </div>
+          <div class="nt-block">
+            <div class="nt-heading">Second Law</div>
+            <p>The resultant force acting on an object equals its mass multiplied by its acceleration. For constant mass:</p>
+            <div class="nt-eq">F<sub>net</sub> = m · a</div>
+            <div class="nt-eq-c">// Units: N = kg · m/s²</div>
+            <ul class="nt-ul">
+              <li><span class="nt-ac">F</span> — Resultant force (Newtons, N)</li>
+              <li><span class="nt-ac">m</span> — Mass (kilograms, kg)</li>
+              <li><span class="nt-ac">a</span> — Acceleration (m/s²)</li>
+            </ul>
+          </div>
+          <div class="nt-div"></div>
+          <div class="nt-block">
+            <div class="nt-heading">Third Law</div>
+            <p>Every action has an equal and opposite reaction. Forces act in <span class="nt-kw">pairs on different objects</span> — not on the same object.</p>
+            <div class="nt-eq">F<sub>AB</sub> = −F<sub>BA</sub></div>
+            <div class="nt-eq-c">// Same magnitude, opposite direction, different objects</div>
+          </div>
+          <div class="nt-block">
+            <div class="nt-heading">Key Quantities</div>
+            <ul class="nt-ul">
+              <li>Weight: <span class="nt-ac">W = mg</span>, where g ≈ 9.81 m/s²</li>
+              <li>Normal force acts perpendicular to the surface</li>
+              <li>Friction: <span class="nt-ac">f = μN</span>, where μ is the coefficient</li>
+              <li>Net force = vector sum of all applied forces</li>
+            </ul>
+          </div>
+          <div class="nt-callout">
+            <i class="fas fa-triangle-exclamation"></i>
+            <span>Always draw a free body diagram first. Identify all forces, their directions, and the resultant before writing equations.</span>
+          </div>
+          <div class="nt-div"></div>
+          <a href="#resources" class="nt-dl"><i class="fas fa-download"></i> Download Full Notes PDF</a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ════════ RESOURCES ════════ -->
+<section id="resources">
+  <div class="wrap">
+    <div class="sec-row">
+      <div>
+        <div class="sec-label">Resources</div>
+        <h2 class="sec-title">Notes, Sheets &amp; Practice</h2>
+        <p class="sec-desc">Downloadable materials to complement every lesson — organised by topic and ready to print.</p>
+      </div>
+    </div>
+    <div class="res-grid">
+
+      <div class="res-card">
+        <div class="folder ft">
+          <div class="f-back"></div>
+          <div class="f-p f-p1"></div>
+          <div class="f-p f-p2"></div>
+          <div class="f-p f-p3"></div>
+          <div class="f-front"><i class="fas fa-table-list"></i></div>
+        </div>
+        <h3>Formula Sheets</h3>
+        <p>One-page reference sheets for each topic — organised by unit with derivation hints, SI unit reminders, and exam context notes.</p>
+        <div class="res-foot">
+          <div class="res-count">8 sheets</div>
+          <div class="res-action"><i class="fas fa-download"></i> Download</div>
+        </div>
+      </div>
+
+      <div class="res-card">
+        <div class="folder fa">
+          <div class="f-back"></div>
+          <div class="f-p f-p1"></div>
+          <div class="f-p f-p2"></div>
+          <div class="f-p f-p3"></div>
+          <div class="f-front"><i class="fas fa-pen-to-square"></i></div>
+        </div>
+        <h3>Practice Problems</h3>
+        <p>Graded problem sets ranging from recall questions to multi-step exam-style problems. Full mark-scheme answers included.</p>
+        <div class="res-foot">
+          <div class="res-count">240+ questions</div>
+          <div class="res-action"><i class="fas fa-download"></i> Download</div>
+        </div>
+      </div>
+
+      <div class="res-card">
+        <div class="folder fr">
+          <div class="f-back"></div>
+          <div class="f-p f-p1"></div>
+          <div class="f-p f-p2"></div>
+          <div class="f-p f-p3"></div>
+          <div class="f-front"><i class="fas fa-flask"></i></div>
+        </div>
+        <h3>Lab Report Templates</h3>
+        <p>Pre-formatted templates for all core required practicals. Includes analysis guidance, uncertainty calculations, and conclusion prompts.</p>
+        <div class="res-foot">
+          <div class="res-count">16 templates</div>
+          <div class="res-action"><i class="fas fa-download"></i> Download</div>
+        </div>
+      </div>
+
+      <div class="res-card">
+        <div class="folder fp">
+          <div class="f-back"></div>
+          <div class="f-p f-p1"></div>
+          <div class="f-p f-p2"></div>
+          <div class="f-p f-p3"></div>
+          <div class="f-front"><i class="fas fa-clipboard-list"></i></div>
+        </div>
+        <h3>Past Paper Questions</h3>
+        <p>Past-paper questions sorted by topic with full worked solutions. Ideal for targeted exam preparation and identifying weak areas.</p>
+        <div class="res-foot">
+          <div class="res-count">6 years · A-Level &amp; IB</div>
+          <div class="res-action"><i class="fas fa-download"></i> Download</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ════════ ABOUT ════════ -->
+<section id="about">
+  <div class="wrap">
+    <div class="about-grid">
+      <div class="about-text">
+        <div class="sec-label">About Mr G</div>
+        <h2 class="sec-title">Physics teacher.<br>Content creator.</h2>
+        <p>Mr G has been teaching A-Level and IB Physics for over a decade, and started this YouTube channel to make high-quality physics education freely accessible to every student — regardless of where they study or what resources their school provides.</p>
+        <p>Every video is carefully scripted and structured to walk students through concepts step by step, with a focus on deep understanding rather than surface memorisation. The accompanying written notes are designed to match the videos exactly, so you can pause and follow along.</p>
+        <p>Whether you are preparing for final exams, catching up on missed lessons, or exploring a topic in greater depth, this channel and these resources were built with you in mind.</p>
+        <div class="about-feats">
+          <div class="about-feat">
+            <div class="af-icon"><i class="fas fa-chalkboard-user"></i></div>
+            <div class="af-text"><h4>Curriculum Aligned</h4><p>Covers A-Level (Edexcel, AQA, OCR) and IB Physics specifications in full.</p></div>
+          </div>
+          <div class="about-feat">
+            <div class="af-icon"><i class="fas fa-book-open-reader"></i></div>
+            <div class="af-text"><h4>Notes with Every Video</h4><p>Downloadable PDF notes written to accompany each lesson on the channel.</p></div>
+          </div>
+          <div class="about-feat">
+            <div class="af-icon"><i class="fas fa-comments"></i></div>
+            <div class="af-text"><h4>Community Q&amp;A</h4><p>Questions answered in comments and regular live Q&amp;A sessions on YouTube.</p></div>
+          </div>
+          <div class="about-feat">
+            <div class="af-icon"><i class="fas fa-bullseye"></i></div>
+            <div class="af-text"><h4>Exam Focused</h4><p>Every topic includes exam technique tips and past-paper question practice.</p></div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="about-profile">
+          <div class="ap-header"></div>
+          <div style="text-align:center;">
+            <div class="ap-avatar">MG</div>
+          </div>
+          <div class="ap-body">
+            <div class="ap-name">Mr G</div>
+            <div class="ap-role">Physics Teacher &amp; Educator</div>
+            <div class="ap-bio">A-Level and IB Physics teacher with 10+ years of classroom experience. Passionate about making complex concepts accessible and genuinely interesting for every student.</div>
+            <div class="ap-stats">
+              <div><div class="ap-num">40k+</div><div class="ap-lbl">Students</div></div>
+              <div><div class="ap-num">120+</div><div class="ap-lbl">Videos</div></div>
+              <div><div class="ap-num">10+</div><div class="ap-lbl">Yrs Teaching</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════ FOOTER ════════ -->
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-grid">
+      <div>
+        <div class="f-brand-name">Mr <span>G</span>'s Physics Lab</div>
+        <div class="f-brand-desc">Free, high-quality physics education for A-Level and IB students. Notes, videos, and practice problems — all in one place.</div>
+        <div class="f-socials">
+          <a href="https://youtube.com" target="_blank" class="f-soc-btn"><i class="fab fa-youtube"></i></a>
+          <div class="f-soc-btn"><i class="fab fa-instagram"></i></div>
+          <div class="f-soc-btn"><i class="fab fa-x-twitter"></i></div>
+          <div class="f-soc-btn"><i class="fab fa-tiktok"></i></div>
+        </div>
+      </div>
+      <div class="f-col">
+        <h4>Topics</h4>
+        <ul>
+          <li><a href="classicalmechanics.html">Classical Mechanics <i class="fas fa-arrow-right"></i></a></li>
+          <li><a href="thermodynamics.html">Thermodynamics <i class="fas fa-arrow-right"></i></a></li>
+          <li><a href="wavesandsound.html">Waves &amp; Sound <i class="fas fa-arrow-right"></i></a></li>
+          <li><a href="electromagnetism.html">Electromagnetism <i class="fas fa-arrow-right"></i></a></li>
+          <li><a href="lightandoptics.html">Light &amp; Optics <i class="fas fa-arrow-right"></i></a></li>
+          <li><a href="modernphysics.html">Modern Physics <i class="fas fa-arrow-right"></i></a></li>
+          <li><a href="quantummechanics.html">Quantum Mechanics <i class="fas fa-arrow-right"></i></a></li>
+          <li><a href="nuclearandastrophysics.html">Nuclear &amp; Astrophysics <i class="fas fa-arrow-right"></i></a></li>
+        </ul>
+      </div>
+      <div class="f-col">
+        <h4>Resources</h4>
+        <ul>
+          <li><a href="#resources">Formula Sheets <i class="fas fa-arrow-right"></i></a></li>
+          <li><a href="#resources">Practice Problems <i class="fas fa-arrow-right"></i></a></li>
+          <li><a href="#resources">Lab Report Templates <i class="fas fa-arrow-right"></i></a></li>
+          <li><a href="#resources">Past Paper Questions <i class="fas fa-arrow-right"></i></a></li>
+        </ul>
+      </div>
+      <div class="f-col">
+        <h4>Links</h4>
+        <ul>
+          <li><a href="https://youtube.com" target="_blank">YouTube Channel <i class="fas fa-arrow-right"></i></a></li>
+          <li><a href="#about">About Mr G <i class="fas fa-arrow-right"></i></a></li>
+          <li><a href="#">Contact <i class="fas fa-arrow-right"></i></a></li>
+          <li><a href="#">Privacy Policy <i class="fas fa-arrow-right"></i></a></li>
+          <li><a href="#">Terms of Use <i class="fas fa-arrow-right"></i></a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="f-copy">&copy; 2025 <span>Mr G's Physics Lab</span>. All rights reserved.</div>
+      <div class="f-disc">Educational use only · A-Level &amp; IB Physics</div>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* Active nav on scroll */
+const navLinks = document.querySelectorAll('.main-nav a');
+const allSections = ['hero','topics','videos','resources','about'];
+
+const scrollObs = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      navLinks.forEach(l => l.classList.remove('active'));
+      const link = document.querySelector(`.main-nav a[href="#${entry.target.id}"]`);
+      if (link) link.classList.add('active');
+    }
+  });
+}, { rootMargin: '-35% 0px -55% 0px' });
+
+allSections.forEach(id => {
+  const el = document.getElementById(id);
+  if (el) scrollObs.observe(el);
+});
+
+/* Smooth scroll for anchor links */
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    const target = document.querySelector(a.getAttribute('href'));
+    if (target) { e.preventDefault(); target.scrollIntoView({ behavior: 'smooth' }); }
+  });
+});
+</script>
+</body>
+</html>
